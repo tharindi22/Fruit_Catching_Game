@@ -1,14 +1,9 @@
-import express from 'express'
-
-const router = express.Router()
-
-
 const SEARCHES = {
   catch: 'pop',
   bomb: 'small explosion',
 }
 
-let cache = null 
+let cache = null
 
 async function findSound(query) {
   const params = new URLSearchParams({
@@ -16,7 +11,7 @@ async function findSound(query) {
     filter: 'duration:[0.2 TO 4] license:"Creative Commons 0"',
     fields: 'id,name,previews',
     page_size: '5',
-    token: process.env.FREESOUND_API_KEY, 
+    token: process.env.FREESOUND_API_KEY,
   })
   const response = await fetch('https://freesound.org/apiv2/search/text/?' + params, {
     signal: AbortSignal.timeout(8000),
@@ -28,7 +23,7 @@ async function findSound(query) {
   return first ? first.previews['preview-hq-mp3'] : null
 }
 
-router.get('/sounds', async (req, res) => {
+export async function getSounds(req, res) {
   if (!process.env.FREESOUND_API_KEY) return res.json({})
   if (cache) return res.json(cache)
 
@@ -42,6 +37,4 @@ router.get('/sounds', async (req, res) => {
     console.error(err)
     res.status(502).json({ message: 'Sound service is not available.' })
   }
-})
-
-export default router
+}
