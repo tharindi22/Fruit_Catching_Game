@@ -1,30 +1,28 @@
-import express from 'express'
 import crypto from 'crypto'
 import bcrypt from 'bcryptjs'
-import db from '../db.js'
-import { sendResetEmail } from '../mail.js'
-
-const router = express.Router()
+import {
+  findByEmail,
+  saveResetToken,
+  findByResetToken,
+  updatePassword,
+} from '../models/userModel.js'
+import { sendResetEmail } from '../services/mailService.js'
 
 const sha256 = (text) => crypto.createHash('sha256').update(text).digest('hex')
 
-router.post('/forgot-password', async (req, res) => {
+export async function forgotPassword(req, res) {
   const email = String(req.body.email || '').trim()
   if (!/\S+@\S+\.\S+/.test(email)) {
     return res.status(400).json({ message: 'Please enter a valid email address.' })
   }
 
   try {
-    const [rows] = await db.query('SELECT id FROM users WHERE email = ?', [email])
+    const user = await findByEmail(email)
 
-    if (rows.length > 0) {
+    if (user) {
       const token = crypto.randomBytes(32).toString('hex')
       const expires = new Date(Date.now() + 15 * 60 * 1000)
-
-      await db.query(
-        'UPDATE users SET reset_token_hash = ?, reset_expires_at = ? WHERE id = ?',
-        [sha256(token), expires, rows[0].id]
-      )
+      await saveResetToken(user.id, sha256(token), expires)
 
       try {
         await sendResetEmail(email, process.env.CLIENT_URL + '/reset-password?token=' + token)
@@ -38,9 +36,9 @@ router.post('/forgot-password', async (req, res) => {
     console.error(err)
     res.status(500).json({ message: 'Server error. Please try again.' })
   }
-})
+}
 
-router.post('/reset-password', async (req, res) => {
+export async function resetPassword(req, res) {
   try {
     const token = String(req.body.token || '')
     const password = String(req.body.password || '')
@@ -52,27 +50,15 @@ router.post('/reset-password', async (req, res) => {
       return res.status(400).json({ message: 'Password must be at least 6 characters.' })
     }
 
-    const [rows] = await db.query(
-      'SELECT id, reset_expires_at FROM users WHERE reset_token_hash = ?',
-      [sha256(token)]
-    )
-    const user = rows[0]
-
+    const user = await findByResetToken(sha256(token))
     if (!user || new Date(user.reset_expires_at) < new Date()) {
       return res.status(400).json({ message: 'This reset link is invalid or has expired.' })
     }
 
-    const passwordHash = await bcrypt.hash(password, 10)
-    await db.query(
-      'UPDATE users SET password_hash = ?, reset_token_hash = NULL, reset_expires_at = NULL WHERE id = ?',
-      [passwordHash, user.id]
-    )
-
+    await updatePassword(user.id, await bcrypt.hash(password, 10))
     res.json({ message: 'Password changed. You can log in now.' })
   } catch (err) {
     console.error(err)
     res.status(500).json({ message: 'Server error. Please try again.' })
   }
-})
-
-export default router
+}

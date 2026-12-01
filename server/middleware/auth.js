@@ -1,8 +1,8 @@
-import jwt from 'jsonwebtoken'
+import { verifyToken } from '../utils/token.js'
 
 export function readUser(req, res, next) {
   try {
-    req.user = jwt.verify(req.cookies.token, process.env.JWT_SECRET)
+    req.user = verifyToken(req.cookies.token)
   } catch {
     req.user = null
   }
