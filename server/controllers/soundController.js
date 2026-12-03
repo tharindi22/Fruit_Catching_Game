@@ -1,3 +1,4 @@
+// Reference: Freesound API (https://freesound.org/docs/api/)
 const SEARCHES = {
   catch: 'pop',
   bomb: 'small explosion',

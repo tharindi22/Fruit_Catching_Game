@@ -1,3 +1,8 @@
+/**
+ * The initial boilerplate in this file were generated
+ * with the assistance of Large Language Models (Claude and Deepseek).
+ * See the README.md for full references.
+ */
 import { useEffect, useState } from 'react'
 
 const API = 'http://localhost:5000/api'

@@ -1,3 +1,4 @@
+// Reference: Banana API by Marc Conrad (https://marcconrad.com/uob/banana/doc.php)
 import crypto from 'crypto'
 
 const BANANA_URL = 'https://marcconrad.com/uob/banana/api.php?out=json'

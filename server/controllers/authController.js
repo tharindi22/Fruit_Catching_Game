@@ -1,3 +1,8 @@
+/**
+ * The initial boilerplate in this file were generated
+ * with the assistance of Large Language Models (Claude and Deepseek).
+ * See the README.md for full references.
+ */
 import bcrypt from 'bcryptjs'
 import { googleClient } from '../config/google.js'
 import { findByEmail, createUser } from '../models/userModel.js'

@@ -1,3 +1,8 @@
+/**
+ * The initial boilerplate in this file were generated
+ * with the assistance of Large Language Models (Claude and Deepseek).
+ * See the README.md for full references.
+ */
 import { MAX_LEVEL, GUEST_MAX_LEVEL, MAX_SCORE } from '../config/constants.js'
 import { getProgress, saveScore, unlockLevel, getTopScores } from '../models/progressModel.js'
 

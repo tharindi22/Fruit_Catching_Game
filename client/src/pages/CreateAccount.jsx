@@ -1,4 +1,8 @@
-
+/**
+ * The initial boilerplate in this file were generated
+ * with the assistance of Large Language Models (Claude and Deepseek).
+ * See the README.md for full references.
+ */
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { GoogleLogin } from '@react-oauth/google'

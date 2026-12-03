@@ -1,3 +1,5 @@
+// Reference: Iconify API (https://iconify.design). Pictures: Twemoji by Twitter, Inc and other contributors (CC-BY 4.0).
+
 const ICON_API = 'https://api.iconify.design/twemoji/'
 
 const NAMES = ['banana', 'red-apple', 'watermelon', 'grapes', 'tangerine', 'bomb', 'basket']
